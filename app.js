@@ -98,10 +98,10 @@ async function send(text){text=text.trim();if(!text||thinking)return;say(text,'m
 $('asend').onclick=()=>send($('ain').value);$('ain').onkeydown=e=>{if(e.key==='Enter')send($('ain').value)};
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(b.dataset.q));
 /* Fast export: sends the video to the Python server (ffmpeg) and gets back an MP4. Shown only when the server is running. */
-(async()=>{try{const r=await fetch('/api/health');const j=await r.json();if(j.ffmpeg){$('fast').hidden=false;$('fmt').textContent+=' · MP4 via server'}}catch(e){}})();
+(async()=>{try{const r=await fetch('api/health');const j=await r.json();if(j.ffmpeg){$('fast').hidden=false;$('fmt').textContent+=' · MP4 via server'}}catch(e){}})();
 $('fast').onclick=async()=>{if(!curFile||busy)return;busy=true;$('export').disabled=$('fast').disabled=true;$('download').style.display='none';progress(40,'Uploading and enhancing on the server…');
  const fd=new FormData();fd.append('video',curFile);fd.append('res',res);['bright','contrast','sat','sharp'].forEach(k=>fd.append(k,$(k).value));
- try{const r=await fetch('/api/enhance',{method:'POST',body:fd});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||'HTTP '+r.status)}
+ try{const r=await fetch('api/enhance',{method:'POST',body:fd});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||'HTTP '+r.status)}
   const b=await r.blob();if(out)URL.revokeObjectURL(out);out=URL.createObjectURL(b);const d=$('download');d.href=out;d.download=name+'-enhanced-'+res+'p.mp4';d.style.display='inline-flex';progress(100,'Export complete (MP4)')}
  catch(e){progress(0,'Server export failed: '+e.message)}
  finally{idle();$('fast').disabled=false}};

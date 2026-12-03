@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clarity Studio – Video Enhancer</title>
-<link rel="stylesheet" href="style.css"></head><body>
+<meta name="theme-color" content="#1f5fd6"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="stylesheet" href="style.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sharpen" color-interpolation-filters="sRGB"><feConvolveMatrix id="kern" order="3" kernelMatrix="0 0 0 0 1 0 0 0 0" preserveAlpha="true"/></filter></svg>
 <header><div class="brand">Clarity <i>Studio</i></div><div class="tag">Video enhancer · Processed locally in your browser</div></header>
 <main>
@@ -32,4 +32,5 @@
 <div class="notice"><b>How it works.</b> Export plays your video in real time and records the result, so a 5-minute video takes about 5 minutes. Keep this tab open and in the foreground. Clarity Studio adjusts light, color and sharpness and renders at your chosen size. It does not use AI to add missing detail.</div>
 </div></section></aside></div></main>
 <footer>Clarity Studio · Works best in desktop Chrome, Edge and Firefox</footer>
-<script src="app.js"></script></body></html>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body></html>

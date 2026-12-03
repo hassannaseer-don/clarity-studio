@@ -15,6 +15,10 @@ def num(name, default, lo, hi):
         return default
 
 
+STATIC_FILES = {"index.html", "style.css", "app.js", "sw.js", "manifest.webmanifest",
+                "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"}
+
+
 @app.get("/")
 def index():
     return send_from_directory(HERE, "index.html")
@@ -22,7 +26,7 @@ def index():
 
 @app.get("/<path:f>")
 def static_files(f):
-    if f not in ("style.css", "app.js"):
+    if f not in STATIC_FILES:
         return ("Not found", 404)
     return send_from_directory(HERE, f)
 
@@ -49,8 +53,10 @@ def enhance():
     src, dst = os.path.join(tmp, "in"), os.path.join(tmp, "out.mp4")
     up.save(src)
 
-    # Same sliders as the browser: ffmpeg's eq brightness is additive, so map 100% -> 0.
-    vf = (f"eq=brightness={(bright / 100 - 1) * 0.4:.3f}:contrast={contrast / 100:.2f}:saturation={sat / 100:.2f},"
+    # Same sliders as the browser: brightness multiplies (like CSS brightness()), so it is not done with eq, which adds.
+    b = bright / 100
+    vf = (f"lutrgb=r='clip(val*{b:.3f},0,maxval)':g='clip(val*{b:.3f},0,maxval)':b='clip(val*{b:.3f},0,maxval)',"
+          f"eq=contrast={contrast / 100:.2f}:saturation={sat / 100:.2f},"
           f"unsharp=5:5:{sharp:.2f},scale=-2:{res}:flags=lanczos,format=yuv420p")
     cmd = ["ffmpeg", "-y", "-i", src, "-vf", vf, "-c:v", "libx264", "-crf", "18", "-preset", "medium",
            "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", dst]
@@ -72,10 +78,26 @@ def enhance():
     return send_file(BytesIO(data), mimetype="video/mp4", download_name="enhanced.mp4")
 
 
+def pick_port():
+    """Use $PORT if set, else the first free port from 5000 (macOS AirPlay often holds 5000)."""
+    import socket
+    if os.environ.get("PORT", "").isdigit():
+        return int(os.environ["PORT"])
+    for p in range(5000, 5020):
+        with socket.socket() as sock:
+            try:
+                sock.bind(("127.0.0.1", p))
+                return p
+            except OSError:
+                continue
+    return 5000
+
+
 if __name__ == "__main__":
-    url = "http://localhost:5000"
+    port = pick_port()
+    url = f"http://localhost:{port}"
     print(f"Clarity Studio is running at {url}  (press Ctrl+C to stop)")
     if not shutil.which("ffmpeg"):
         print("Note: ffmpeg not found. Fast export (MP4) is disabled; browser export still works.")
     threading.Timer(1.0, lambda: webbrowser.open(url)).start()
-    app.run(host="127.0.0.1", port=5000)
+    app.run(host="127.0.0.1", port=port)
