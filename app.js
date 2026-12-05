@@ -126,3 +126,14 @@ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(busy)return;c
 /* Tap the preview area to choose a video; friendlier wording on touch screens */
 $('screen').addEventListener('click',()=>{if(!v.src)$('file').click()});
 if(matchMedia('(hover:none)').matches){const ph=$('placeholder');ph.querySelector('strong').textContent='Tap to choose a video';ph.lastChild.textContent='MP4, WebM or MOV from your phone.'}
+
+/* Phone tabs */
+const lay=document.querySelector('.layout');
+function showTab(t){lay.dataset.tab=t;document.querySelectorAll('#tabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))}
+document.querySelectorAll('#tabs [data-t]').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+['export','fast'].forEach(id=>$(id).addEventListener('click',()=>{if(matchMedia('(max-width:860px)').matches)showTab('export')}));
+/* Share or save the finished file (shown only where the browser can share files) */
+new MutationObserver(()=>{const d=$('download');if(!d.href.startsWith('blob:'))return;
+ const f=new File([],'x.webm',{type:'video/webm'});$('share').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}))}).observe($('download'),{attributes:true,attributeFilter:['href']});
+$('share').onclick=async()=>{try{const d=$('download'),b=await (await fetch(d.href)).blob(),f=new File([b],d.download||'clarity-enhanced.webm',{type:b.type});
+ await navigator.share({files:[f],title:'Enhanced video'})}catch(e){if(e&&e.name!=='AbortError')progress(100,'Sharing is not available here. Use Download.')}};
