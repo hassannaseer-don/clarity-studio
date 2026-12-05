@@ -57,3 +57,7 @@ section[aria-labelledby=h0]{border-top:3px solid var(--c2)}section[aria-labelled
 #pct{color:var(--c1)}#status{color:var(--muted)}.fmt{border-left:3px solid var(--c3)}
 #reset,#choose{color:var(--c1);border-color:color-mix(in srgb,var(--c1) 40%,var(--line))}
 [hidden]{display:none!important}
+
+.cmp{display:flex;align-items:center;gap:12px;margin-top:12px}.cmp input{flex:1;min-width:0}.cmp .lbl{color:var(--muted);font-size:12px}
+#compare[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.presets{margin:6px 0 18px}.screen{cursor:pointer}
