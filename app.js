@@ -137,3 +137,30 @@ new MutationObserver(()=>{const d=$('download');if(!d.href.startsWith('blob:'))r
  const f=new File([],'x.webm',{type:'video/webm'});$('share').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}))}).observe($('download'),{attributes:true,attributeFilter:['href']});
 $('share').onclick=async()=>{try{const d=$('download'),b=await (await fetch(d.href)).blob(),f=new File([b],d.download||'clarity-enhanced.webm',{type:b.type});
  await navigator.share({files:[f],title:'Enhanced video'})}catch(e){if(e&&e.name!=='AbortError')progress(100,'Sharing is not available here. Use Download.')}};
+
+
+/* Export Hub interface: keep the header and output summary in sync with real editor state. */
+function syncResolution(){
+ const label=res===2160?'3840 × 2160':res===1080?'1920 × 1080':'1280 × 720';
+ const short=res===2160?'4K · 2160p':res===1080?'Full HD · 1080p':'HD · 720p';
+ if($('specRes'))$('specRes').textContent=label;
+ if($('outputRes'))$('outputRes').textContent=short;
+}
+document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',syncResolution));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.preset-card').forEach(x=>x.classList.toggle('selected',x===b));
+ const mark=b.querySelector('.check');
+ document.querySelectorAll('.preset-card .check').forEach(x=>x.remove());
+ if(!mark){const tick=document.createElement('span');tick.className='check';tick.textContent='✓';b.appendChild(tick)}
+}));
+const originalLoadForHub=load;
+load=function(f){
+ originalLoadForHub(f);
+ if(!f||!f.type.startsWith('video/'))return;
+ if($('fileNameLabel'))$('fileNameLabel').textContent=f.name.replace(/\.[^.]+$/,'');
+ if($('fileSizeLabel'))$('fileSizeLabel').textContent=(f.size/1048576).toFixed(1)+' MB · Source video';
+};
+v.addEventListener('timeupdate',()=>{
+ if($('timeLabel'))$('timeLabel').textContent=fmtT(v.currentTime)+' / '+fmtT(v.duration||0);
+});
+syncResolution();
