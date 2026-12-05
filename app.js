@@ -1,7 +1,7 @@
 let curFile=null;
 const $=x=>document.getElementById(x),v=$('src'),c=$('cv'),ctx=c.getContext('2d'),ex=document.createElement('canvas'),ectx=ex.getContext('2d');
 let url=null,res=720,rec=null,chunks=[],busy=false,stopped=false,raf=0,out=null,name='video',ac=null,mon=null,adst=null,t0=0;
-const DEF={bright:100,contrast:105,sat:110,sharp:.5};
+const DEF={bright:100,contrast:105,sat:110,sharp:.5,denoise:0};
 function filter(){const a=+$('sharp').value;$('kern').setAttribute('kernelMatrix',`0 ${-a} 0 ${-a} ${1+4*a} ${-a} 0 ${-a} 0`);
  return(a>0?'url(#sharpen) ':'')+`brightness(${$('bright').value}%) contrast(${$('contrast').value}%) saturate(${$('sat').value}%)`}
 function paint(cv,cx,w,h){cx.filter=filter();cx.drawImage(v,0,0,w,h);cx.filter='none'}
@@ -28,8 +28,8 @@ v.onerror=()=>progress(0,'This browser can’t play that file. Try an MP4 or Web
 function fmtT(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 $('preview').onclick=()=>{if(busy)return;audio();ac.resume();mon.gain.value=1;if(v.paused){v.play();setPreviewBtn(true);loop()}else{v.pause();setPreviewBtn(false);draw()}};
 v.addEventListener('ended',()=>{if(!busy)setPreviewBtn(false)});
-[['bright','bv','%'],['contrast','cvv','%'],['sat','sv','%'],['sharp','shv','']].forEach(([a,b,s])=>$(a).oninput=()=>{$(b).textContent=$(a).value+s;if(!busy)draw()});
-$('reset').onclick=()=>{for(const k in DEF)$(k).value=DEF[k];['bright','contrast','sat','sharp'].forEach(k=>$(k).dispatchEvent(new Event('input')))};
+[['bright','bv','%'],['contrast','cvv','%'],['sat','sv','%'],['sharp','shv',''],['denoise','dnsv',' / 10']].forEach(([a,b,s])=>$(a).oninput=()=>{$(b).textContent=$(a).value+s;if(!busy)draw()});
+$('reset').onclick=()=>{for(const k in DEF)$(k).value=DEF[k];['bright','contrast','sat','sharp','denoise'].forEach(k=>$(k).dispatchEvent(new Event('input')))};
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(busy)return;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));res=+b.dataset.r});
 function progress(p,t){$('fill').style.width=p+'%';$('bar').setAttribute('aria-valuenow',Math.round(p));$('pct').textContent=Math.round(p)+'%';if(t)$('status').textContent=t}
 function idle(){busy=false;cancelAnimationFrame(raf);$('export').disabled=false;$('stop').disabled=true;$('choose').disabled=false;$('preview').disabled=false}
@@ -81,11 +81,11 @@ async function analyze(){const W=160,H=Math.max(2,Math.round(160*v.videoHeight/v
  await seek(0);draw();return{brightness:Math.round(m),contrastSpread:Math.round(sd),saturation:+sa.toFixed(2),sharpnessScore:Math.round(lp)}}
 function autoSettings(s){const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
  return{bright:Math.round(cl(100+(118-s.brightness)/118*80,70,140)),contrast:Math.round(cl(100+(55-s.contrastSpread)*.9,90,150)),sat:Math.round(cl(100+(.35-s.saturation)*200,85,150)),sharp:s.sharpnessScore<30?1.2:s.sharpnessScore<80?.8:s.sharpnessScore<200?.4:.2}}
-function summary(){return `Brightness ${$('bright').value}%, contrast ${$('contrast').value}%, saturation ${$('sat').value}%, sharpness ${$('sharp').value}.`}
+function summary(){return `Brightness ${$('bright').value}%, contrast ${$('contrast').value}%, saturation ${$('sat').value}%, sharpness ${$('sharp').value}, noise reduction ${$('denoise').value}/10 (Fast MP4 only).`}
 function applyS(o){['bright','contrast','sat','sharp'].forEach(k=>{if(typeof o[k]==='number')setVal(k,o[k])});if([720,1080,2160].includes(o.res))setRes(o.res)}
 function local(t){t=t.toLowerCase();if(/reset|default/.test(t)){$('reset').click();return'Adjustments reset to the defaults.'}
  let hit=false;const r=t.match(/4k|2160|1080|full ?hd|720/);if(r){setRes(/4k|2160/.test(r[0])?2160:/1080|full/.test(r[0])?1080:720);hit=true}
- const rules=[['bright',/bright|roshan|ujal|light|dark|andhera/,10],['contrast',/contrast/,10],['sat',/colou?r|saturat|rang|vivid|dull/,15],['sharp',/sharp|clear|clarity|saaf|blur/,.3]];
+ const rules=[['bright',/bright|roshan|ujal|light|dark|andhera/,10],['contrast',/contrast/,10],['sat',/colou?r|saturat|rang|vivid|dull/,15],['sharp',/sharp|clear|clarity|saaf|blur/,.3],['denoise',/noise|denoise|grain|noisy/,2]];
  t.split(/,| and | aur | but | lekin /).forEach(c=>{const sign=/less|lower|reduce|decrease|down|kam|dark|andhera|soft|halka/.test(c)?-1:1,mul=/very|much|bohat|bahut/.test(c)?2:1;
   rules.forEach(([k,re,st])=>{if(re.test(c)){setVal(k,+$(k).value+sign*st*mul);hit=true}})});
  return hit?'Done. '+summary()+' Use Play preview to check the look.':'I didn’t catch that. Try “auto enhance”, “brighter”, “less contrast”, “more color”, “sharper” or “4K”.'}
@@ -109,7 +109,7 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(b.dataset.q)
 /* Fast export: sends the video to the Python server (ffmpeg) and gets back an MP4. Shown only when the server is running. */
 (async()=>{try{const r=await fetch('api/health');const j=await r.json();if(j.ffmpeg){$('fast').hidden=false;$('fmt').textContent+=' · MP4 via server'}}catch(e){}})();
 $('fast').onclick=async()=>{if(!curFile||busy)return;busy=true;$('export').disabled=$('fast').disabled=true;$('download').style.display='none';progress(40,'Uploading and enhancing on the server…');
- const fd=new FormData();fd.append('video',curFile);fd.append('res',res);['bright','contrast','sat','sharp'].forEach(k=>fd.append(k,$(k).value));
+ const fd=new FormData();fd.append('video',curFile);fd.append('res',res);['bright','contrast','sat','sharp','denoise'].forEach(k=>fd.append(k,$(k).value));
  try{const r=await fetch('api/enhance',{method:'POST',body:fd});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||'HTTP '+r.status)}
   const b=await r.blob();if(out)URL.revokeObjectURL(out);out=URL.createObjectURL(b);const d=$('download');d.href=out;d.download=name+'-enhanced-'+res+'p.mp4';d.style.display='inline-flex';progress(100,'Export complete (MP4)')}
  catch(e){progress(0,'Server export failed: '+e.message)}
