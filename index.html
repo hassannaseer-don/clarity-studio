@@ -42,11 +42,6 @@
 <div class="section-kicker">OUTPUT FILE</div><div class="file-summary"><span class="file-icon">▣</span><div><b id="fileNameLabel">Enhanced video</b><small id="fileSizeLabel">Choose a source video</small></div></div>
 <div class="section-kicker">VIDEO SETTINGS</div><div class="setting-row"><span>Format</span><b id="fmt">WebM (VP9 or VP8)</b></div><div class="setting-row"><span>Resolution</span><b id="outputRes">720p HD</b></div>
 <div class="quality-card"><div class="quality-head"><span>Render quality</span><b>High</b></div><div class="quality-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>Browser export · MP4 available with local server</small></div>
-<div class="section-kicker">AI ASSISTANT</div>
-<div class="log" id="alog" aria-live="polite"><div class="msg bot">Hi! I can analyze your video and set the adjustments, or follow instructions like “make it brighter” or “zyada sharp karo”.</div></div>
-<div class="chips"><button data-q="auto enhance">Auto enhance</button><button data-q="brighter and more color">More color</button><button data-q="more sharp, 1080p">Sharper · 1080p</button></div>
-<div class="ask"><input id="ain" aria-label="Tell the assistant what to do" placeholder="Describe your edit…" autocomplete="off"><button class="primary" id="asend">Send</button></div>
-<details><summary>Connect Claude (optional)</summary><input class="keyin" id="akey" type="password" placeholder="Anthropic API key" autocomplete="off" aria-label="Anthropic API key"><p class="muted">Without a key, the built-in assistant works on this device. With a key, your instruction and video measurements are sent to Anthropic, not your video.</p></details>
 <div class="section-kicker export-progress-title">EXPORT PROGRESS</div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div class="fill" id="fill"></div></div><div class="kv"><span class="muted" id="status" aria-live="polite">Waiting for a video</span><b id="pct">0%</b></div>
 <div class="export-buttons"><button class="primary" id="export" disabled>⇧ Enhance &amp; Export</button><button id="fast" hidden disabled title="Needs the Python server (python server.py)">Fast export (MP4)</button><button id="stop" disabled>Stop</button></div>
 <button id="share" class="share-btn" hidden>Share or save</button><a id="download" class="dl" download="clarity-enhanced.webm">Download enhanced video</a>
@@ -56,4 +51,9 @@
 <footer>Clarity Studio · Professional video enhancement workspace</footer>
 <script src="app.js"></script><script>
 if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-</script></body></html>
+</script></body></html</section><section class="panel assistant-panel" aria-labelledby="h0"><h2 class="head" id="h0">AI assistant</h2><div class="pad assistant-pad">
+<div class="log" id="alog" aria-live="polite"><div class="msg bot">Hi! I can analyze your video and set the adjustments, or follow instructions like “make it brighter” or “zyada sharp karo”.</div></div>
+<div class="chips"><button data-q="auto enhance">Auto enhance</button><button data-q="brighter and more color">More color</button><button data-q="more sharp, 1080p">Sharper · 1080p</button></div>
+<div class="ask"><input id="ain" aria-label="Tell the assistant what to do" placeholder="Describe your edit…" autocomplete="off"><button class="primary" id="asend">Send</button></div>
+<details><summary>Connect Claude (optional)</summary><input class="keyin" id="akey" type="password" placeholder="Anthropic API key" autocomplete="off" aria-label="Anthropic API key"><p class="muted">Without a key, the built-in assistant works on this device. With a key, your instruction and video measurements are sent to Anthropic, not your video.</p></details></div>
+</section>>
