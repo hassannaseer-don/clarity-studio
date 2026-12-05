@@ -18,7 +18,8 @@
 <div class="field"><div class="ft"><label for="bright">Brightness</label><span class="val" id="bv">100%</span></div><input id="bright" type="range" min="50" max="150" value="100"></div>
 <div class="field"><div class="ft"><label for="contrast">Contrast</label><span class="val" id="cvv">105%</span></div><input id="contrast" type="range" min="50" max="160" value="105"></div>
 <div class="field"><div class="ft"><label for="sat">Saturation</label><span class="val" id="sv">110%</span></div><input id="sat" type="range" min="0" max="180" value="110"></div>
-<div class="field" style="margin:0"><div class="ft"><label for="sharp">Sharpness</label><span class="val" id="shv">0.5</span></div><input id="sharp" type="range" min="0" max="2" step=".1" value=".5"></div>
+<div class="field"><div class="ft"><label for="sharp">Sharpness</label><span class="val" id="shv">0.5</span></div><input id="sharp" type="range" min="0" max="2" step=".1" value=".5"></div>
+<div class="field" style="margin:0"><div class="ft"><label for="denoise">Noise reduction <span class="muted">(Fast MP4 only)</span></label><span class="val" id="dnsv">0 / 10</span></div><input id="denoise" type="range" min="0" max="10" step="1" value="0"><p class="muted" style="margin:5px 0 0">Reduces grain and visual noise using FFmpeg. Higher values may soften fine details.</p></div>
 <div class="row"><span></span><button id="reset">Reset adjustments</button></div></div></section></div>
 <aside><section class="panel" aria-labelledby="h0"><h2 class="head" id="h0">AI assistant</h2><div class="pad">
 <div class="log" id="alog" aria-live="polite"><div class="msg bot">Hi! I can analyze your video and set the adjustments for you, or follow instructions like “make it brighter” or “zyada sharp karo”.</div></div>
@@ -33,7 +34,7 @@
 <div class="row"><div class="btns"><button class="primary" id="export" disabled>Enhance and export</button><button id="stop" disabled>Stop</button><button id="fast" hidden disabled title="Needs the Python server (python server.py)">Fast export (MP4)</button></div></div>
 <button id="share" class="primary shr" hidden>Share or save</button>
 <a id="download" class="dl" download="clarity-enhanced.webm">Download enhanced video</a>
-<div class="notice"><b>How it works.</b> Export plays your video in real time and records the result, so a 5-minute video takes about 5 minutes. Keep this tab open and in the foreground. Clarity Studio adjusts light, color and sharpness and renders at your chosen size. It does not use AI to add missing detail.</div>
+<div class="notice"><b>How it works.</b> Export plays your video in real time and records the result, so a 5-minute video takes about 5 minutes. Keep this tab open and in the foreground. Clarity Studio adjusts light, color and sharpness and renders at your chosen size. Noise reduction is available through Fast MP4 export when the local Python/FFmpeg server is running. It does not use AI to add missing detail.</div>
 </div></section></aside></div></main>
 <footer>Clarity Studio · Works best in desktop Chrome, Edge and Firefox</footer>
 <script src="app.js"></script>
