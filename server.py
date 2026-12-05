@@ -48,6 +48,7 @@ def enhance():
     contrast = num("contrast", 105, 50, 160)
     sat = num("sat", 110, 0, 180)
     sharp = num("sharp", 0.5, 0, 2)
+    denoise = num("denoise", 0, 0, 10)
 
     tmp = tempfile.mkdtemp(prefix="clarity_")
     src, dst = os.path.join(tmp, "in"), os.path.join(tmp, "out.mp4")
@@ -55,9 +56,12 @@ def enhance():
 
     # Same sliders as the browser: brightness multiplies (like CSS brightness()), so it is not done with eq, which adds.
     b = bright / 100
+    # hqdn3d is a spatial/temporal denoising filter; zero leaves the source untouched.
+    denoise_filter = (f"hqdn3d={denoise * 0.8:.1f}:{denoise * 0.6:.1f}:"
+                      f"{denoise * 0.4:.1f}:{denoise * 0.3:.1f},") if denoise > 0 else ""
     vf = (f"lutrgb=r='clip(val*{b:.3f},0,maxval)':g='clip(val*{b:.3f},0,maxval)':b='clip(val*{b:.3f},0,maxval)',"
           f"eq=contrast={contrast / 100:.2f}:saturation={sat / 100:.2f},"
-          f"unsharp=5:5:{sharp:.2f},scale=-2:{res}:flags=lanczos,format=yuv420p")
+          f"{denoise_filter}unsharp=5:5:{sharp:.2f},scale=-2:{res}:flags=lanczos,format=yuv420p")
     cmd = ["ffmpeg", "-y", "-i", src, "-vf", vf, "-c:v", "libx264", "-crf", "18", "-preset", "medium",
            "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", dst]
 
