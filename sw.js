@@ -1,5 +1,5 @@
 /* Clarity Studio service worker: caches the app shell so it opens offline. API calls are never cached. */
-const CACHE = "clarity-studio-v1";
+const CACHE = "clarity-studio-v2";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 
