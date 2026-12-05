@@ -149,9 +149,8 @@ function syncResolution(){
 document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',syncResolution));
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.preset-card').forEach(x=>x.classList.toggle('selected',x===b));
- const mark=b.querySelector('.check');
  document.querySelectorAll('.preset-card .check').forEach(x=>x.remove());
- if(!mark){const tick=document.createElement('span');tick.className='check';tick.textContent='✓';b.appendChild(tick)}
+ const tick=document.createElement('span');tick.className='check';tick.textContent='✓';b.appendChild(tick)
 }));
 const originalLoadForHub=load;
 load=function(f){
