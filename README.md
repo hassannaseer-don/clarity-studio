@@ -5,7 +5,7 @@
 | `index.html` | HTML | Page structure |
 | `style.css` | CSS | Colors, layout, light/dark themes |
 | `app.js` | JavaScript | Preview, sliders, AI assistant, in-browser export |
-| `server.py` | Python (Flask + ffmpeg) | Fast MP4 export with audio, faster than real time |
+| `server.py` | Python (Flask + ffmpeg) | Fast MP4 export with audio, denoising, and resizing |
 | `manifest.webmanifest`, `sw.js`, `icons/` | JSON, JavaScript, PNG | Makes it an installable web app (PWA) that also opens offline |
 | `BatchEnhance.java` | Java 11+ | Enhance a whole folder of videos through the server |
 
@@ -18,7 +18,7 @@ Windows: double-click `start.bat`. Mac/Linux: run `./start.sh`. It sets everythi
 3. `python server.py`, then open the address it prints (usually http://localhost:5000; if that port is busy it picks the next free one, or set `PORT=5050`). A "Fast export (MP4)" button appears when the server is running.
 4. Batch mode (optional): `java BatchEnhance.java ./videos ./enhanced http://localhost:5000 1080 100 105 110 0.5`
 
-Opening `index.html` directly (without the server) still works: the in-browser WebM export and AI assistant run as before.
+Opening `index.html` directly (without the server) still works: the in-browser WebM export and built-in assistant run as before. Noise reduction is applied only by Fast MP4 export through the local Python/FFmpeg server; it uses FFmpeg's `hqdn3d` filter, not an AI model. Higher noise-reduction values can soften fine details.
 The server is meant for use on your own computer. Don't expose it to the internet without adding authentication.
 
 ## Run it on the web and on Android
