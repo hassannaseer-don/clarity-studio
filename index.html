@@ -1,41 +1,59 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clarity Studio – Video Enhancer</title>
-<meta name="theme-color" content="#1f5fd6"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="stylesheet" href="style.css"></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clarity Studio – Export Hub</title>
+<meta name="theme-color" content="#101114"><meta name="description" content="Clarity Studio video enhancer and export workspace"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="stylesheet" href="style.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sharpen" color-interpolation-filters="sRGB"><feConvolveMatrix id="kern" order="3" kernelMatrix="0 0 0 0 1 0 0 0 0" preserveAlpha="true"/></filter></svg>
-<header><div class="brand">Clarity <i>Studio</i></div><div class="tag">Video enhancer · Processed locally in your browser</div></header>
-<main>
-<h1>Enhance your video</h1><p class="lead">Adjust brightness, contrast, color and sharpness, choose an output size, and export a new copy. Your file never leaves this device.</p>
-<nav class="tabs" id="tabs" role="tablist" aria-label="Sections"><button role="tab" data-t="adjust" aria-selected="true">Adjust</button><button role="tab" data-t="assistant" aria-selected="false">Assistant</button><button role="tab" data-t="export" aria-selected="false">Export</button></nav>
-<div class="layout" data-tab="adjust"><div>
-<section class="panel" aria-labelledby="h1"><h2 class="head" id="h1">Preview</h2><div class="pad">
-<div class="screen" id="screen" tabindex="0" role="button" aria-label="Drop a video here or press Enter to choose one"><div class="placeholder" id="placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><strong>Drop a video here</strong>or choose a file. MP4, WebM and MOV work where your browser supports them.</div><video id="src" playsinline></video><canvas id="cv" aria-label="Video preview"></canvas></div>
-<div class="cmp" id="cmpbar" hidden><span class="lbl">Original</span><input id="split" type="range" min="0" max="100" value="50" aria-label="Before and after position"><span class="lbl">Enhanced</span></div>
-<div class="row"><span class="muted" id="info">No video selected</span><div class="btns"><input type="file" id="file" accept="video/*" hidden><button id="choose">Choose video</button><button id="compare" aria-pressed="false" disabled title="Drag the line to compare the original with your adjustments">Compare</button><button id="preview" disabled>Play preview</button></div></div></div></section>
-<section class="panel" aria-labelledby="h2"><h2 class="head" id="h2">Adjustments</h2><div class="pad">
-<div class="lbl" id="prelbl">Quick looks</div><div class="chips presets" role="group" aria-labelledby="prelbl"><button data-p="natural">Natural</button><button data-p="vivid">Vivid</button><button data-p="cinematic">Cinematic</button><button data-p="clean">Bright &amp; clean</button><button data-p="night">Night boost</button><button data-p="soft">Soft</button></div>
-<div class="lbl" id="reslbl">Output resolution</div><div class="seg" role="group" aria-labelledby="reslbl"><button data-r="720" aria-pressed="true">720p<small>HD</small></button><button data-r="1080" aria-pressed="false">1080p<small>Full HD</small></button><button data-r="2160" aria-pressed="false">2160p<small>4K</small></button></div>
-<p class="muted" style="margin:0 0 20px">Higher resolutions need more memory and processing power. 4K may be slow or unsupported on some devices.</p>
+<header class="topbar"><div class="brand"><span class="brand-mark">✦</span><span>Clarity <i>Studio</i></span></div><div class="topnav"><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div><div class="top-status"><span class="saved-dot"></span><span>Project ready</span><span class="avatar">CS</span></div></header>
+<main class="app-shell">
+<div class="hubbar"><div class="hub-title"><span class="hub-icon">⇧</span><strong>Export Hub</strong></div><div class="hub-actions"><span class="muted">Clarity Studio · Video workspace</span><span class="gpu-pill"><span class="saved-dot"></span> Local processing</span></div></div>
+<div class="specbar"><div class="spec"><small>RESOLUTION</small><b id="specRes">1280 × 720</b></div><div class="spec"><small>FRAME RATE</small><b id="specFps">Source FPS</b></div><div class="spec"><small>OUTPUT</small><b id="specCodec">WebM / MP4</b></div><div class="spec spacer-spec"></div><div class="spec file-state"><small>PROJECT STATUS</small><b><span class="saved-dot"></span> Ready to enhance</b></div></div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Workspace sections"><button role="tab" data-t="adjust" aria-selected="true">Workspace</button><button role="tab" data-t="assistant" aria-selected="false">Assistant</button><button role="tab" data-t="export" aria-selected="false">Export</button></nav>
+<div class="layout" data-tab="adjust">
+<div class="left-rail">
+<section class="panel preset-panel" aria-labelledby="presetTitle"><div class="head" id="presetTitle">Presets <span class="muted">Quick looks</span></div><div class="pad">
+<div class="preset-list">
+<button class="preset-card selected" data-p="natural"><span class="preset-icon">◉</span><span><b>Natural</b><small>Balanced · Original look</small></span><span class="check">✓</span></button>
+<button class="preset-card" data-p="vivid"><span class="preset-icon instagram">✺</span><span><b>Vivid</b><small>Rich color · High contrast</small></span></button>
+<button class="preset-card" data-p="cinematic"><span class="preset-icon">▰</span><span><b>Cinematic</b><small>Moody · Film inspired</small></span></button>
+<button class="preset-card" data-p="clean"><span class="preset-icon">☼</span><span><b>Bright &amp; clean</b><small>Lift shadows · Clear image</small></span></button>
+<button class="preset-card" data-p="night"><span class="preset-icon">☾</span><span><b>Night boost</b><small>Low-light enhancement</small></span></button>
+<button class="preset-card" data-p="soft"><span class="preset-icon">◌</span><span><b>Soft</b><small>Gentle · Subtle finish</small></span></button>
+</div></div></section>
+<section class="panel adjustment-panel" aria-labelledby="h2"><h2 class="head" id="h2">Image adjustments</h2><div class="pad">
+<div class="lbl" id="reslbl">Output resolution</div><div class="seg" role="group" aria-labelledby="reslbl"><button data-r="720" aria-pressed="true">720p<small>HD</small></button><button data-r="1080" aria-pressed="false">1080p<small>Full HD</small></button><button data-r="2160" aria-pressed="false">4K<small>2160p</small></button></div>
 <div class="field"><div class="ft"><label for="bright">Brightness</label><span class="val" id="bv">100%</span></div><input id="bright" type="range" min="50" max="150" value="100"></div>
 <div class="field"><div class="ft"><label for="contrast">Contrast</label><span class="val" id="cvv">105%</span></div><input id="contrast" type="range" min="50" max="160" value="105"></div>
 <div class="field"><div class="ft"><label for="sat">Saturation</label><span class="val" id="sv">110%</span></div><input id="sat" type="range" min="0" max="180" value="110"></div>
 <div class="field"><div class="ft"><label for="sharp">Sharpness</label><span class="val" id="shv">0.5</span></div><input id="sharp" type="range" min="0" max="2" step=".1" value=".5"></div>
-<div class="field" style="margin:0"><div class="ft"><label for="denoise">Noise reduction <span class="muted">(Fast MP4 only)</span></label><span class="val" id="dnsv">0 / 10</span></div><input id="denoise" type="range" min="0" max="10" step="1" value="0"><p class="muted" style="margin:5px 0 0">Reduces grain and visual noise using FFmpeg. Higher values may soften fine details.</p></div>
-<div class="row"><span></span><button id="reset">Reset adjustments</button></div></div></section></div>
-<aside><section class="panel" aria-labelledby="h0"><h2 class="head" id="h0">AI assistant</h2><div class="pad">
-<div class="log" id="alog" aria-live="polite"><div class="msg bot">Hi! I can analyze your video and set the adjustments for you, or follow instructions like “make it brighter” or “zyada sharp karo”.</div></div>
-<div class="chips"><button data-q="auto enhance">Auto enhance</button><button data-q="brighter and more color">Brighter, more color</button><button data-q="more sharp, 1080p">Sharper, 1080p</button></div>
-<div class="ask"><input id="ain" aria-label="Tell the assistant what to do" placeholder="Tell me what you want…" autocomplete="off"><button class="primary" id="asend">Send</button></div>
-<details><summary>Connect Claude for smarter replies (optional)</summary><input class="keyin" id="akey" type="password" placeholder="Anthropic API key" autocomplete="off" aria-label="Anthropic API key"><p class="muted" style="margin:6px 0 0">Without a key, the assistant measures your video and understands common instructions on your device. With a key, your instruction and brightness/contrast/color/sharpness measurements (not your video) are sent to Anthropic. The key stays in this tab only and is never saved.</p></details>
+<div class="field denoise-field"><div class="ft"><label for="denoise">Noise reduction</label><span class="val" id="dnsv">0 / 10</span></div><input id="denoise" type="range" min="0" max="10" step="1" value="0"><p class="muted">FFmpeg Fast MP4 only · Higher values may soften fine details.</p></div>
+<div class="row reset-row"><span class="muted">Fine-tune your output</span><button id="reset">Reset</button></div></div></section>
+</div>
+<div class="workspace">
+<section class="panel preview-panel" aria-labelledby="h1"><div class="head preview-head"><span id="h1">Preview monitor</span><div class="preview-tools"><span class="monitor-pill">LIVE PREVIEW</span></div></div><div class="pad preview-pad">
+<div class="screen" id="screen" tabindex="0" role="button" aria-label="Drop a video here or press Enter to choose one"><div class="placeholder" id="placeholder"><div class="upload-symbol">↑</div><strong>Drop your video here</strong><span>or choose a file to start editing</span><small>MP4 · WebM · MOV supported by your browser</small></div><video id="src" playsinline></video><canvas id="cv" aria-label="Video preview"></canvas></div>
+<div class="cmp" id="cmpbar" hidden><span class="lbl">Original</span><input id="split" type="range" min="0" max="100" value="50" aria-label="Before and after position"><span class="lbl">Enhanced</span></div>
+<div class="monitor-controls"><div class="btns"><input type="file" id="file" accept="video/*" hidden><button id="choose" class="subtle-btn">＋ Add video</button><button id="compare" aria-pressed="false" disabled>⇄ Compare</button></div><button id="preview" class="play-btn" disabled>▶ Play preview</button></div>
+<div class="media-meta"><span id="info">No video selected</span><span id="timeLabel">00:00 / 00:00</span></div>
+<div class="timeline"><div class="timeline-ruler"><span>00:00</span><span>Timeline</span><span>End</span></div><div class="timeline-track"><div class="timeline-clip"><span class="clip-dot"></span><span class="clip-dot"></span><span class="clip-dot"></span><span class="clip-dot"></span><span class="clip-dot"></span><span class="clip-dot"></span><span class="clip-dot"></span><span class="clip-dot"></span><span class="clip-dot"></span><span class="clip-dot"></span><span class="clip-dot"></span><span class="clip-dot"></span></div></div></div>
 </div></section>
-<section class="panel" aria-labelledby="h3"><h2 class="head" id="h3">Export</h2><div class="pad">
-<div class="lbl">Format</div><div class="fmt" id="fmt">WebM (VP9 or VP8, with audio when available)</div>
-<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div class="fill" id="fill"></div></div>
-<div class="kv"><span class="muted" id="status" aria-live="polite">Waiting for a video</span><b id="pct">0%</b></div>
-<div class="row"><div class="btns"><button class="primary" id="export" disabled>Enhance and export</button><button id="stop" disabled>Stop</button><button id="fast" hidden disabled title="Needs the Python server (python server.py)">Fast export (MP4)</button></div></div>
-<button id="share" class="primary shr" hidden>Share or save</button>
-<a id="download" class="dl" download="clarity-enhanced.webm">Download enhanced video</a>
-<div class="notice"><b>How it works.</b> Export plays your video in real time and records the result, so a 5-minute video takes about 5 minutes. Keep this tab open and in the foreground. Clarity Studio adjusts light, color and sharpness and renders at your chosen size. Noise reduction is available through Fast MP4 export when the local Python/FFmpeg server is running. It does not use AI to add missing detail.</div>
-</div></section></aside></div></main>
-<footer>Clarity Studio · Works best in desktop Chrome, Edge and Firefox</footer>
-<script src="app.js"></script>
-<script>if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body></html>
+<div class="workspace-foot"><span class="muted">Your original video stays unchanged.</span><span class="muted">Preview updates as you adjust settings.</span></div>
+</div>
+<aside class="right-rail">
+<section class="panel export-panel" aria-labelledby="h3"><h2 class="head" id="h3">Export settings</h2><div class="pad">
+<div class="section-kicker">OUTPUT FILE</div><div class="file-summary"><span class="file-icon">▣</span><div><b id="fileNameLabel">Enhanced video</b><small id="fileSizeLabel">Choose a source video</small></div></div>
+<div class="section-kicker">VIDEO SETTINGS</div><div class="setting-row"><span>Format</span><b id="fmt">WebM (VP9 or VP8)</b></div><div class="setting-row"><span>Resolution</span><b id="outputRes">720p HD</b></div>
+<div class="quality-card"><div class="quality-head"><span>Render quality</span><b>High</b></div><div class="quality-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>Browser export · MP4 available with local server</small></div>
+<div class="section-kicker">AI ASSISTANT</div>
+<div class="log" id="alog" aria-live="polite"><div class="msg bot">Hi! I can analyze your video and set the adjustments, or follow instructions like “make it brighter” or “zyada sharp karo”.</div></div>
+<div class="chips"><button data-q="auto enhance">Auto enhance</button><button data-q="brighter and more color">More color</button><button data-q="more sharp, 1080p">Sharper · 1080p</button></div>
+<div class="ask"><input id="ain" aria-label="Tell the assistant what to do" placeholder="Describe your edit…" autocomplete="off"><button class="primary" id="asend">Send</button></div>
+<details><summary>Connect Claude (optional)</summary><input class="keyin" id="akey" type="password" placeholder="Anthropic API key" autocomplete="off" aria-label="Anthropic API key"><p class="muted">Without a key, the built-in assistant works on this device. With a key, your instruction and video measurements are sent to Anthropic, not your video.</p></details>
+<div class="section-kicker export-progress-title">EXPORT PROGRESS</div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div class="fill" id="fill"></div></div><div class="kv"><span class="muted" id="status" aria-live="polite">Waiting for a video</span><b id="pct">0%</b></div>
+<div class="export-buttons"><button class="primary" id="export" disabled>⇧ Enhance &amp; Export</button><button id="fast" hidden disabled title="Needs the Python server (python server.py)">Fast export (MP4)</button><button id="stop" disabled>Stop</button></div>
+<button id="share" class="share-btn" hidden>Share or save</button><a id="download" class="dl" download="clarity-enhanced.webm">Download enhanced video</a>
+<div class="notice"><b>Export note</b> Browser export records in real time. Noise reduction is available with Fast MP4 when your local Python/FFmpeg server is running. No AI detail reconstruction is active yet.</div>
+</div></section>
+</aside></div></main>
+<footer>Clarity Studio · Professional video enhancement workspace</footer>
+<script src="app.js"></script><script>
+if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
