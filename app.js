@@ -51,14 +51,39 @@ $('export').onclick=async()=>{
   const d=$('download');d.href=out;d.download=name+'-enhanced-'+res+'p.webm';d.style.display='inline-flex';
   const pct=v.duration?v.currentTime/v.duration*100:100;progress(stopped?pct:100,stopped?'Export stopped. A partial file is ready.':'Export complete');
   idle();v.currentTime=0;mon&&(mon.gain.value=1);v.onseeked=()=>{v.onseeked=null;draw()}};
- rec.start(500);
+ rec.onerror=e=>{stopped=true;progress(0,'Recorder error. Try 720p or use Fast MP4 on the local server.');idle()};
+ rec.start(1000);
  try{await v.play()}catch(e){idle();return progress(0,'Playback was blocked. Click Enhance and export again.')}
  t0=Date.now();
- (function frame(){if(!busy)return;
+ // Draw on each decoded video frame where supported; fall back to animation frames.
+ let lastProgress=-1, frameToken=null, fallbackTimer=null, endTimer=null;
+ const paintFrame=()=>{
+  if(!busy)return;
   if(v.readyState>=2)paint(ex,ectx,w,h);
-  const p=v.duration?v.currentTime/v.duration*100:0;progress(p,'Enhancing… '+fmtT(v.currentTime)+' of '+fmtT(v.duration));
-  if(v.ended){finish();return}raf=requestAnimationFrame(frame)})();
- v.onended=()=>{if(busy)finish()};
+  const p=v.duration?v.currentTime/v.duration*100:0;
+  if(Math.floor(p)!==lastProgress){lastProgress=Math.floor(p);progress(p,'Enhancing… '+fmtT(v.currentTime)+' of '+fmtT(v.duration))}
+ };
+ const scheduleFrame=()=>{
+  if(!busy||v.ended)return;
+  if(typeof v.requestVideoFrameCallback==='function'){
+   frameToken=v.requestVideoFrameCallback(()=>{paintFrame();scheduleFrame()});
+  }else{
+   paintFrame();raf=requestAnimationFrame(scheduleFrame);
+  }
+ };
+ const endExport=()=>{
+  if(!busy)return;
+  paintFrame();
+  // Let the final canvas frame reach MediaRecorder before stopping it.
+  endTimer=setTimeout(()=>{if(rec&&rec.state!=='inactive')finish()},700);
+ };
+ v.addEventListener('ended',endExport,{once:true});
+ scheduleFrame();
+ // Safety guard: never leave the export hanging, and never stop before source duration.
+ const expectedMs=Math.max(5000,(v.duration||0)*1000);
+ fallbackTimer=setTimeout(()=>{if(busy&&v.ended)endExport()},expectedMs+5000);
+ const priorStop=rec.onstop;
+ rec.addEventListener('stop',()=>{if(frameToken&&typeof v.cancelVideoFrameCallback==='function')v.cancelVideoFrameCallback(frameToken);if(fallbackTimer)clearTimeout(fallbackTimer);if(endTimer)clearTimeout(endTimer)},{once:true});
 };
 $('stop').onclick=()=>{stopped=true;v.pause();finish()};
 const sc=$('screen');['dragenter','dragover'].forEach(n=>sc.addEventListener(n,e=>{e.preventDefault();sc.classList.add('over')}));
