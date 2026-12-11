@@ -40,7 +40,7 @@ $('export').onclick=async()=>{
  if(!Number.isFinite(v.duration)||v.duration<=0||v.readyState<1)return progress(0,'Please wait until the video has fully loaded, then export again.');
  busy=true;stopped=false;$('export').disabled=true;$('stop').disabled=false;$('choose').disabled=true;$('preview').disabled=true;$('download').style.display='none';
  v.pause();setPreviewBtn(false);progress(0,'Preparing full-length export…');
- let stream=null, frameHandle=0, frameMode='raf', watchdog=null, ended=false, failed=false, lastTime=-1, lastAdvance=Date.now();
+ let stream=null, frameHandle=0, frameMode='raf', watchdog=null, ended=false, failed=false, lastTime=-1, lastAdvance=Date.now(), w=0, h=0;
  const cancelFrames=()=>{
   if(frameHandle){
    if(frameMode==='video'&&v.cancelVideoFrameCallback)v.cancelVideoFrameCallback(frameHandle);
@@ -89,7 +89,7 @@ $('export').onclick=async()=>{
     if(v.readyState>=2)ready();
   });
   }
-  const h=res,w=Math.max(2,Math.round(res*v.videoWidth/v.videoHeight/2)*2);
+  h=res;w=Math.max(2,Math.round(res*v.videoWidth/v.videoHeight/2)*2);
   ex.width=w;ex.height=h;drawExportFrame();
   stream=ex.captureStream(30);
   try{
