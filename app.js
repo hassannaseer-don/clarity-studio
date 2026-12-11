@@ -36,55 +36,69 @@ function idle(){busy=false;cancelAnimationFrame(raf);$('export').disabled=false;
 function finish(){if(rec&&rec.state!=='inactive')rec.stop()}
 $('export').onclick=async()=>{
  if(!v.src||busy)return;
- if(!window.MediaRecorder||!ex.captureStream)return progress(0,'Export needs a current desktop version of Chrome, Edge or Firefox.');
+ if(!window.MediaRecorder||!ex.captureStream)return progress(0,'Video export is not supported in this browser. Try the latest Chrome.');
+ if(!Number.isFinite(v.duration)||v.duration<=0)return progress(0,'Please wait until the video has finished loading, then export again.');
  busy=true;stopped=false;$('export').disabled=true;$('stop').disabled=false;$('choose').disabled=true;$('preview').disabled=true;$('download').style.display='none';
- v.pause();setPreviewBtn(false);progress(0,'Preparing export');
- if(v.currentTime>0)await new Promise(ok=>{v.onseeked=()=>{v.onseeked=null;ok()};v.currentTime=0});
- const h=res,w=Math.round(res*v.videoWidth/v.videoHeight/2)*2;ex.width=w;ex.height=h;
- const stream=ex.captureStream(30);
- try{audio();await ac.resume();mon.gain.value=0;adst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
- const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
- try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:res>=2160?16e6:res>=1080?8e6:5e6}:{})}
- catch(e){idle();return progress(0,'Export couldn’t start at this size. Try 720p.')}
- chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- rec.onstop=()=>{const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});if(out)URL.revokeObjectURL(out);out=URL.createObjectURL(blob);
-  const d=$('download');d.href=out;d.download=name+'-enhanced-'+res+'p.webm';d.style.display='inline-flex';
-  const pct=v.duration?v.currentTime/v.duration*100:100;progress(stopped?pct:100,stopped?'Export stopped. A partial file is ready.':'Export complete');
-  idle();v.currentTime=0;mon&&(mon.gain.value=1);v.onseeked=()=>{v.onseeked=null;draw()}};
- rec.onerror=e=>{stopped=true;progress(0,'Recorder error. Try 720p or use Fast MP4 on the local server.');idle()};
- rec.start(1000);
- try{await v.play()}catch(e){idle();return progress(0,'Playback was blocked. Click Enhance and export again.')}
- t0=Date.now();
- // Draw on each decoded video frame where supported; fall back to animation frames.
- let lastProgress=-1, frameToken=null, fallbackTimer=null, endTimer=null;
- const paintFrame=()=>{
-  if(!busy)return;
-  if(v.readyState>=2)paint(ex,ectx,w,h);
-  const p=v.duration?v.currentTime/v.duration*100:0;
-  if(Math.floor(p)!==lastProgress){lastProgress=Math.floor(p);progress(p,'Enhancing… '+fmtT(v.currentTime)+' of '+fmtT(v.duration))}
- };
- const scheduleFrame=()=>{
-  if(!busy||v.ended)return;
-  if(typeof v.requestVideoFrameCallback==='function'){
-   frameToken=v.requestVideoFrameCallback(()=>{paintFrame();scheduleFrame()});
-  }else{
-   paintFrame();raf=requestAnimationFrame(scheduleFrame);
+ v.pause();setPreviewBtn(false);progress(0,'Preparing full-length export…');
+ try{
+  if(v.currentTime>0.05){
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('Could not rewind the video. Reload it and try again.')),5000);
+    const done=()=>{clearTimeout(timer);v.removeEventListener('seeked',done);resolve()};
+    v.addEventListener('seeked',done,{once:true});v.currentTime=0;
+   });
   }
- };
- const endExport=()=>{
-  if(!busy)return;
-  paintFrame();
-  // Let the final canvas frame reach MediaRecorder before stopping it.
-  endTimer=setTimeout(()=>{if(rec&&rec.state!=='inactive')finish()},700);
- };
- v.onended=null;
- v.addEventListener('ended',endExport,{once:true});
- scheduleFrame();
- // Safety guard: never leave the export hanging, and never stop before source duration.
- const expectedMs=Math.max(5000,(v.duration||0)*1000);
- fallbackTimer=setTimeout(()=>{if(busy&&v.ended)endExport()},expectedMs+5000);
- const priorStop=rec.onstop;
- rec.addEventListener('stop',()=>{if(frameToken&&typeof v.cancelVideoFrameCallback==='function')v.cancelVideoFrameCallback(frameToken);if(fallbackTimer)clearTimeout(fallbackTimer);if(endTimer)clearTimeout(endTimer)},{once:true});
+  const h=res,w=Math.max(2,Math.round(res*v.videoWidth/v.videoHeight/2)*2);ex.width=w;ex.height=h;
+  // Draw a valid first frame before MediaRecorder starts.
+  if(v.readyState>=2)paint(ex,ectx,w,h);
+  const stream=ex.captureStream(30);
+  try{audio();await ac.resume();mon.gain.value=0;adst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:res>=2160?16e6:res>=1080?8e6:5e6}:{});
+  chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  let ended=false, frameId=0, watchdog=null;
+  const cleanup=()=>{if(frameId)cancelAnimationFrame(frameId);if(watchdog)clearInterval(watchdog);v.removeEventListener('ended',onEnded)};
+  rec.onstop=()=>{
+   cleanup();
+   const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});
+   if(out)URL.revokeObjectURL(out);
+   out=URL.createObjectURL(blob);
+   const d=$('download');d.href=out;d.download=name+'-enhanced-'+res+'p.webm';d.style.display='inline-flex';
+   const complete=!stopped&&ended;
+   progress(complete?100:(v.duration?v.currentTime/v.duration*100:0),complete?'Full video export complete.':stopped?'Export stopped early. The downloaded file is partial.':'Export ended before the video finished. Please retry.');
+   idle();
+   try{v.currentTime=0;mon&&(mon.gain.value=1);v.onseeked=()=>{v.onseeked=null;draw()}}catch(e){}
+  };
+  rec.onerror=()=>{stopped=true;cleanup();progress(0,'Recording error. Try 720p or export a shorter source file.');idle()};
+  const paintFrame=()=>{
+   if(!busy)return;
+   if(v.readyState>=2)paint(ex,ectx,w,h);
+   const p=Math.min(99,v.duration?v.currentTime/v.duration*100:0);
+   progress(p,'Enhancing full video… '+fmtT(v.currentTime)+' / '+fmtT(v.duration));
+   if(!v.ended&&busy)frameId=requestAnimationFrame(paintFrame);
+  };
+  const onEnded=()=>{
+   if(ended||!busy)return;
+   ended=true;
+   // Render final frame and flush recorder data before stopping.
+   if(v.readyState>=2)paint(ex,ectx,w,h);
+   setTimeout(()=>{if(rec&&rec.state!=='inactive')rec.stop()},1200);
+  };
+  v.addEventListener('ended',onEnded,{once:true});
+  rec.start(1000);
+  frameId=requestAnimationFrame(paintFrame);
+  watchdog=setInterval(()=>{
+   if(!busy||!rec||rec.state==='inactive')return;
+   // Some Android WebViews miss the media 'ended' event. Only finish once playback
+   // is genuinely at the end, never after an arbitrary short timeout.
+   if(v.currentTime>=v.duration-0.15||v.ended)onEnded();
+  },500);
+  try{await v.play()}catch(e){stopped=true;rec.stop();throw new Error('Playback was blocked. Tap preview once, then retry export.')};
+ }catch(e){
+  if(rec&&rec.state!=='inactive'){stopped=true;rec.stop()}else idle();
+  progress(0,e.message||'Export could not start. Try again.');
+ }
 };
 $('stop').onclick=()=>{stopped=true;v.pause();finish()};
 const sc=$('screen');['dragenter','dragover'].forEach(n=>sc.addEventListener(n,e=>{e.preventDefault();sc.classList.add('over')}));
