@@ -77,7 +77,8 @@ $('export').onclick=async()=>{
   // Let the final canvas frame reach MediaRecorder before stopping it.
   endTimer=setTimeout(()=>{if(rec&&rec.state!=='inactive')finish()},700);
  };
- v.onended=null;\n v.addEventListener('ended',endExport,{once:true});
+ v.onended=null;
+ v.addEventListener('ended',endExport,{once:true});
  scheduleFrame();
  // Safety guard: never leave the export hanging, and never stop before source duration.
  const expectedMs=Math.max(5000,(v.duration||0)*1000);
