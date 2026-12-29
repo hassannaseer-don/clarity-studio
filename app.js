@@ -18,12 +18,12 @@ function draw(){if(!v.videoWidth)return;if(c.width!==v.videoWidth||c.height!==v.
 function loop(){draw();if(!v.paused&&!v.ended)raf=requestAnimationFrame(loop)}
 function setPreviewBtn(p){$('preview').textContent=p?'Pause preview':'Play preview'}
 function audio(){if(ac)return;ac=new AudioContext();const s=ac.createMediaElementSource(v);mon=ac.createGain();adst=ac.createMediaStreamDestination();s.connect(mon);mon.connect(ac.destination);s.connect(adst)}
-$('choose').onclick=()=>$('file').click();$('file').onchange=e=>load(e.target.files[0]);
+$('choose').onclick=()=>$('file').click();$('placeholderChoose').onclick=e=>{e.stopPropagation();$('file').click()};$('file').onchange=e=>load(e.target.files[0]);
 $('screen').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 function load(f){if(!f)return;if(!f.type.startsWith('video/'))return progress(0,'That file is not a video. Choose an MP4, WebM or MOV file.');if(busy)return;
  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);curFile=f;$('fast').disabled=false;name=f.name.replace(/\.[^.]+$/,'');v.src=url;v.load();setPreviewBtn(false);
- $('info').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';$('export').disabled=false;$('preview').disabled=false;$('download').style.display='none';progress(0,'Ready to export')}
-v.onloadedmetadata=()=>{$('info').textContent+=' · '+v.videoWidth+'×'+v.videoHeight+' · '+fmtT(v.duration);draw()};
+ $('info').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';$('export').disabled=false;$('preview').disabled=false;$('download').style.display='none';progress(0,'Ready to export');if($('projectStatus'))$('projectStatus').textContent='Video loaded'}
+v.onloadedmetadata=()=>{$('info').textContent+=' · '+v.videoWidth+'×'+v.videoHeight+' · '+fmtT(v.duration);if($('specRes'))$('specRes').textContent=v.videoWidth+' × '+v.videoHeight;if($('specFps'))$('specFps').textContent='Browser metadata unavailable';if($('projectStatus'))$('projectStatus').textContent='Video loaded';draw()};
 v.onerror=()=>progress(0,'This browser can’t play that file. Try an MP4 or WebM.');
 function fmtT(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 $('preview').onclick=()=>{if(busy)return;audio();ac.resume();mon.gain.value=1;if(v.paused){v.play();setPreviewBtn(true);loop()}else{v.pause();setPreviewBtn(false);draw()}};
@@ -97,7 +97,7 @@ $('export').onclick=async()=>{
    adst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
   }catch(e){/* Silent video is still exportable if WebAudio is unavailable. */}
   const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:res>=2160?16e6:res>=1080?8e6:5e6}:{});
+  rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:res>=2160?35e6:res>=1080?12e6:6e6}:{});
   chunks=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   rec.onerror=()=>{failed=true;stopped=true;progress(0,'The browser recorder failed. Keep this tab open and try 720p.');cleanup();if(rec&&rec.state!=='inactive')rec.stop();else idle()};
@@ -111,7 +111,7 @@ $('export').onclick=async()=>{
    }else{
     out=URL.createObjectURL(blob);
     const d=$('download');d.href=out;d.download=name+'-enhanced-'+res+'p.webm';d.style.display='inline-flex';
-    progress(100,'Full video export complete · '+fmtT(v.duration));
+    progress(100,'Full video export complete · '+fmtT(v.duration));if($('projectStatus'))$('projectStatus').textContent='Export complete';
    }
    idle();
    try{v.currentTime=0;if(mon)mon.gain.value=1;v.onseeked=()=>{v.onseeked=null;draw()}}catch(e){}
@@ -193,7 +193,7 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(b.dataset.q)
 $('fast').onclick=async()=>{if(!curFile||busy)return;busy=true;$('export').disabled=$('fast').disabled=true;$('download').style.display='none';progress(40,'Uploading and enhancing on the server…');
  const fd=new FormData();fd.append('video',curFile);fd.append('res',res);['bright','contrast','sat','sharp','denoise'].forEach(k=>fd.append(k,$(k).value));
  try{const r=await fetch('api/enhance',{method:'POST',body:fd});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||'HTTP '+r.status)}
-  const b=await r.blob();if(out)URL.revokeObjectURL(out);out=URL.createObjectURL(b);const d=$('download');d.href=out;d.download=name+'-enhanced-'+res+'p.mp4';d.style.display='inline-flex';progress(100,'Export complete (MP4)')}
+  const b=await r.blob();if(out)URL.revokeObjectURL(out);out=URL.createObjectURL(b);const d=$('download');d.href=out;d.download=name+'-enhanced-'+res+'p.mp4';d.style.display='inline-flex';progress(100,'Export complete (MP4)');if($('projectStatus'))$('projectStatus').textContent='Export complete'}
  catch(e){progress(0,'Server export failed: '+e.message)}
  finally{idle();$('fast').disabled=false}};
 
